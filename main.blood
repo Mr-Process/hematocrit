@@ -1,0 +1,77 @@
+// Copyright (c) 2026 NovaTerra Ventures LLC
+// SPDX-License-Identifier: MIT
+
+namespace blood_benchdiff
+
+/// One benchmark row: label and throughput in MB/s (column 4 of the TSV).
+pub struct Row {
+    label: str
+    rate: u64
+}
+
+fn parse_rate(text: str) -> u64 {
+    let parts = text.trim().split(" ")
+    if parts.len() == 0 { return 0u64 }
+    std.num.parse_u64(parts[0]) ?? 0u64
+}
+
+/// Parse the compress-bench TSV (label, plain, coded, rate, crc).
+pub fn parse_tsv(text: str) -> Vec<Row> {
+    let rows: Vec<Row> = Vec.new()
+    for line in text.lines() {
+        let l = line.trim()
+        if l != "" {
+            let cols = l.split("\t")
+            if cols.len() >= 4 {
+                rows.push(Row { label: cols[0].clone(), rate: parse_rate(cols[3]) })
+            }
+        }
+    }
+    rows
+}
+
+/// Labels whose candidate rate is lower than the baseline rate.
+pub fn regressions(baseline: str, candidate: str) -> Vec<str> {
+    let base = parse_tsv(baseline)
+    let cand = parse_tsv(candidate)
+    let out: Vec<str> = Vec.new()
+    for c in cand {
+        for b in base {
+            if b.label == c.label && c.rate < b.rate {
+                out.push("${c.label}: ${b.rate} -> ${c.rate} MB/s (regression)")
+            }
+        }
+    }
+    out
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() < 2 {
+            std.sys.Stdio.write_out("usage: benchdiff BASELINE.tsv CANDIDATE.tsv\n")?
+            return
+        }
+        let base = std.sys.Fs.read_text(args[0])?
+        let cand = std.sys.Fs.read_text(args[1])?
+        let hits = regressions(base, cand)
+        if hits.len() == 0 {
+            std.sys.Stdio.write_out("no regressions\n")?
+        } else {
+            for h in hits { std.sys.Stdio.write_out("${h}\n")? }
+        }
+    }
+}
+
+test "a lower rate is flagged as a regression" {
+    let base = "zstd.decode\t4194304\t1214333\t95 MB/s\t3151500025\n"
+    let cand = "zstd.decode\t4194304\t1214333\t88 MB/s\t3151500025\n"
+    let hits = regressions(base, cand)
+    assert hits.len() == 1
+    assert hits[0].contains("95 -> 88")
+}
+
+test "an unchanged run has no regressions" {
+    let t = "gzip.encode.text\t176538\t55928\t4 MB/s\t281683582\n"
+    assert regressions(t, t).len() == 0
+}

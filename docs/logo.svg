@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="hematocrit mark">
+  <rect width="112" height="112" rx="26" fill="#1a0f05"/>
+  <rect x="2" y="2" width="108" height="108" rx="24" fill="none" stroke="#f97316" stroke-width="2" opacity=".35"/>
+  <circle cx="56" cy="56" r="34" fill="none" stroke="#f97316" stroke-width="6"/><path d="M56 22 v34" stroke="#f97316" stroke-width="6" stroke-linecap="round"/><path d="M56 22 L74 56" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="56" r="6" fill="#f97316"/>
+</svg>
