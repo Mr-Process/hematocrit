@@ -6,8 +6,11 @@
 [![license](https://img.shields.io/badge/license-MIT-f97316?style=flat-square)](LICENSE)
 [![language](https://img.shields.io/badge/language-Blood-f97316?style=flat-square)](https://github.com/anomalyco/blood)
 [![tests](https://img.shields.io/badge/tests-passing-2ea043?style=flat-square)](#tests)
+[![site](https://img.shields.io/badge/site-novaterraventures.digital-f97316?style=flat-square)](https://novaterraventures.digital/hematocrit/)
 
 **Throughput regressions, flagged per label.**
+
+Site: https://novaterraventures.digital/hematocrit/
 
 [What it does](#what-it-does) · [Build and run](#build-and-run) · [Usage](#usage) · [Tests](#tests) · [License](#license)
 
